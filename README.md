@@ -67,7 +67,18 @@ Features are isolated so one developer can work on `src/features/skeletal/` and 
 - **Edit a body-system lesson:** update its entry in `src/data/systems.js`.
 - **Change colours:** start with the custom properties in `:root` and the `.theme-*` classes in `src/styles/index.css`.
 
-Use separate feature branches and review each other’s changes before merging. This setup does not alter Git configuration or the existing GitHub remote.
+### Automatic synchronization in OpenCode
+
+Our shared branch is `main` in [kadioski/nursing-anatomy](https://github.com/kadioski/nursing-anatomy). The repository's [AGENTS.md](AGENTS.md) gives OpenCode permanent project instructions to:
+
+1. Check status and fetch `origin/main` before a coding task, then pull automatically only when the working tree is clean and a fast-forward is safe.
+2. Stop for pre-existing local changes, conflicts, unpublished unrelated commits, or diverged branches, preserving everyone's work.
+3. Run lint, tests, and the production build after completing the task.
+4. Commit only the task's intended changes, refresh the remote state, and push normally when synchronization is safe.
+
+Both students should pull these instructions into their own checkout and run OpenCode from the project. GitHub authentication and write permission must already work. This is an agent workflow, not continuous background synchronization: it does not automatically upload manual editor changes or run while OpenCode is closed. If concurrent work creates divergence, or a fetch, pull, or push fails, OpenCode must stop and explain rather than merge automatically, rewrite history, or force-push. Repository rules may also require a pull request instead of a direct push.
+
+Git configuration and the existing GitHub remote are not changed by this setup.
 
 ## Checks and production build
 
