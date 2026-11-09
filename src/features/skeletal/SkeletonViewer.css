@@ -1,0 +1,23 @@
+.skeleton-viewer { width: 100%; display: flex; flex: 1; flex-direction: column; align-items: center; min-width: 0; }
+.skeleton-viewer .diagram-topline { min-height: 20px; }
+.skeleton-canvas { position: relative; width: 100%; height: 560px; margin-block: 8px; border-radius: 8px; cursor: grab; }
+.skeleton-canvas:active { cursor: grabbing; }
+.skeleton-canvas.is-hovering { cursor: pointer; }
+.skeleton-canvas canvas { display: block; touch-action: none; }
+.skeleton-canvas:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.skeleton-loading, .skeleton-unavailable { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: var(--teal-dark); font-size: .8rem; background: #f5f7f3; border-radius: 8px; }
+.skeleton-loading { pointer-events: none; }
+.skeleton-unavailable { position: relative; min-height: 520px; }
+.skeleton-unavailable p { font-size: .78rem; line-height: 1.8; }
+.skeleton-unavailable .button { font-size: .75rem; padding: 10px; }
+.skeleton-bone-label { max-width: 95%; padding: 5px 11px; margin-bottom: 12px; min-height: 27px; border: 1px solid #d1e7de; border-radius: 6px; font-size: .7rem; color: var(--teal-dark); background: #fffffff0; pointer-events: none; text-align: center; }
+.skeleton-toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: auto; }
+.skeleton-toolbar button { display: flex; align-items: center; justify-content: center; min-width: 33px; min-height: 34px; border: 1px solid #dce6df; background: #ffffffda; border-radius: 6px; padding: 6px 8px; color: var(--teal-dark); font: inherit; font-size: .64rem; }
+.skeleton-toolbar button:hover { background: #eaf4f0; border-color: #85b9ac; }
+.skeleton-toolbar button:disabled { opacity: .45; cursor: wait; }
+.skeleton-help { color: #6b8277; font-size: .64rem; text-align: center; line-height: 1.8; margin: 12px 0 0; }
+.skeleton-help span { color: #85958c; font-size: .59rem; }
+@media (max-width: 600px) {
+  .skeleton-canvas { height: 510px; }
+  .skeleton-toolbar button { min-width: 37px; min-height: 40px; }
+}

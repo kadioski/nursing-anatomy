@@ -29,10 +29,10 @@ Open the **Network** URL printed by Vite on your phone. Your computer’s firewa
 
 - **Home:** responsive landing page, featured body systems, skeleton deep links, and learning calls to action.
 - **Anatomy Explorer:** searchable cards for all six requested systems. Each system has a sample lesson with key structures, locations, functions, and a nursing connection.
-- **Skeletal System:** original clickable anterior-view SVG with **22 selectable bones or bone groups**, clickable diagram labels, a searchable list, region filter, and a detail panel. Paired bones select the same learning entry. Each entry includes its name, common name, location, function, and nursing relevance. Selection is shareable in the URL, e.g. `/skeletal?bone=femur`.
+- **Skeletal System:** original interactive **3D skeleton** built with React Three Fiber, Drei, and Three.js. Drag to rotate, scroll/pinch to zoom, and right-drag/two-finger drag to pan. Click or tap individual bones to highlight the associated bone group and show its name, common name, location, function, and nursing relevance. Hover identifies individual structures, including left/right bones, numbered ribs, and vertebrae. Front/back/side presets, zoom/rotation buttons, and reset are available. The searchable list, region filter, next-bone navigation, and **22 learning entries** remain available. Selection is shareable in the URL, e.g. `/skeletal?bone=femur`.
 - **Quizzes:** eight multiple-choice questions with one submission per question, immediate feedback, explanations, progress, score, restart, and an expandable answer recap. The highest completed percentage is saved locally in this browser; no account is needed. Practice still works if storage is disabled.
 - **About:** the student-created mission, learning approach, and educational sources.
-- **Accessibility:** keyboard-selectable bones, an equivalent HTML bone list, visible focus styles, labelled inputs, skip link, live feedback, responsive navigation, and reduced-motion support.
+- **Accessibility:** keyboard-selectable HTML bone list, visible focus styles, labelled inputs, skip link, live feedback, responsive navigation, and reduced-motion support. Focus the 3D viewer and use arrow keys to rotate, +/− to zoom, or Home to reset; camera controls also have labelled buttons. If WebGL is unavailable or its context is lost, the HTML list and learning content remain usable.
 
 ## Project structure
 
@@ -42,7 +42,7 @@ public/
 src/
   App.jsx                     Routes and page navigation behaviour
   main.jsx                    React entry point
-  components/                 Shared layout, cards, system icons, SVG skeleton
+  components/                 Shared layout, cards, system icons, home SVG illustration
   data/
     bones.js                  Bone information and nursing connections
     questions.js              Quiz questions, choices, answers, explanations
@@ -50,19 +50,20 @@ src/
   features/
     home/Home.jsx             Landing page
     explorer/                 System dashboard and reusable system lesson
-    skeletal/Skeletal.jsx     Selection, filtering, diagram, detail panel
+    skeletal/                 Selection/filtering, 3D viewer, model geometry, detail panel
     quiz/                     Quiz experience and scoring/storage helpers
     about/About.jsx           Mission and sources
   styles/index.css            Design tokens, shared styles, feature sections,
                              responsive breakpoints and animations
-tests/learning.test.js         Content integrity, scoring, and storage checks
+tests/*.test.js                Content, 3D anatomy coverage, scoring, and storage checks
+tests/browser/skeleton.spec.js Production-browser 3D interaction checks
 ```
 
 ## Working together
 
 Features are isolated so one developer can work on `src/features/skeletal/` and `src/data/bones.js` while the other works on `src/features/quiz/` and `src/data/questions.js`. Agree on changes to shared components, `src/App.jsx`, and the shared stylesheet before editing those together. CSS is divided into named feature sections; new feature-specific stylesheets can also be colocated with their components and imported there.
 
-- **Add a bone:** add an entry in `src/data/bones.js`; add its SVG shape with a matching ID in `src/components/Skeleton.jsx`. The searchable list automatically includes new data.
+- **Add a bone:** add an entry in `src/data/bones.js` and corresponding geometry with a matching learning ID in `src/features/skeletal/skeletonModel.js`. Each independent mesh group needs a unique key and anatomical label. The searchable list automatically includes new data. The home-page SVG in `src/components/Skeleton.jsx` is a separate decorative illustration.
 - **Add a quiz question:** add an object to `src/data/questions.js`. `answer` is the **zero-based** index of the correct choice. Scores and progress adapt automatically. The saved personal best is a percentage, not a raw number of correct answers.
 - **Edit a body-system lesson:** update its entry in `src/data/systems.js`.
 - **Change colours:** start with the custom properties in `:root` and the `.theme-*` classes in `src/styles/index.css`.
@@ -86,18 +87,21 @@ Git configuration and the existing GitHub remote are not changed by this setup.
 npm run lint
 npm test
 npm run build
+npm run test:skeleton
 npm run preview
 ```
 
 `npm test` uses Node’s built-in test runner; no additional test package is required. `npm run build` produces `dist/`. `npm run preview` serves that build locally, usually at **http://localhost:4173**; it is a preview server, not a production hosting service.
 
+For browser verification, run `npx playwright install chromium` once after installing dependencies, then `npm run build` and `npm run test:skeleton`. The browser suite starts a production preview on port 4175 and checks real WebGL rendering and bone picking, rotation, zoom, keyboard controls, every learning entry, search/filter/deep links, mobile touch selection/layout, and context-loss recovery. Browser artifacts are ignored by Git.
+
 For deployment, publish `dist/` to a static host with **SPA fallback**: requests such as `/skeletal` and `/explorer/respiratory` must serve `index.html`. If deploying under a subdirectory, configure Vite’s `base` and the router’s `basename` for that path. The default setup assumes hosting at the domain root.
 
 ## Packages, privacy, and assets
 
-All packages used are free and open source: React, React DOM, React Router, Vite, the React Vite plugin, Lucide icons, and ESLint tooling. No API key, `.env` file, account, backend, or paid API is required. There are no analytics or tracking integrations. Only the completed quiz’s best percentage is stored in browser local storage (`anatomy-together-best`).
+All packages used are free and open source: React, React DOM, React Router, React Three Fiber, Drei, Three.js, Vite, the React Vite plugin, Lucide icons, Playwright, and ESLint tooling. No API key, `.env` file, account, backend, or paid API is required. There are no analytics or tracking integrations. Only the completed quiz’s best percentage is stored in browser local storage (`anatomy-together-best`).
 
-The SVG skeleton and decorative illustrations are original project assets. Google Fonts supplies DM Sans and Manrope; system-font fallbacks keep the website functional if the fonts are unavailable. To remove the external font request, delete the `@import` at the top of `src/styles/index.css`.
+The 3D skeleton geometry, SVG skeleton, and decorative illustrations are original project assets. The 3D model is generated locally from geometric primitives; it requires no external model download or third-party asset licence. The WebGL viewer is lazy-loaded and renders on demand. Google Fonts supplies DM Sans and Manrope; system-font fallbacks keep the website functional if the fonts are unavailable. To remove the external font request, delete the `@import` at the top of `src/styles/index.css`.
 
 `.gitignore` excludes dependencies, build output, local environment files, caches, and logs. Commit `package-lock.json` so both developers install consistent dependency versions; use `npm ci` for repeatable installs once the lockfile is committed.
 
