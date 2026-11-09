@@ -22,11 +22,15 @@
 .heart-viewer { padding: 19px 16px 16px; }
 .heart-view-top { display: flex; justify-content: space-between; gap: 10px; color: #8b6a78; font-size: .55rem; letter-spacing: 1px; }
 .heart-view-top > span:last-child { letter-spacing: 0; display: inline-flex; align-items: center; gap: 5px; }
-.heart-view-top i { width: 6px; height: 6px; background: #3aa48f; border-radius: 50%; }
+.heart-view-top i { width: 6px; height: 6px; background: #c59a73; border: 1px solid #946f50; border-radius: 50%; }
 .heart-layer-controls { display: flex; gap: 7px; justify-content: center; margin-top: 19px; flex-wrap: wrap; }
 .heart-layer-controls button { font-size: .67rem; padding: 8px 12px; border-radius: 20px; border: 1px solid #e4d5da; background: #ffffffb8; }
 .heart-layer-controls button[aria-pressed=true] { background: #8d4863; color: #fff; border-color: #8d4863; }
-.heart-canvas { height: 420px; position: relative; touch-action: none; cursor: grab; }
+.heart-appearance-controls { display: flex; justify-content: center; gap: 4px; margin: 10px 0 2px; }
+.heart-appearance-controls button { padding: 6px 9px; border: 1px solid transparent; border-radius: 6px; font-size: .62rem; color: #806876; background: transparent; }
+.heart-appearance-controls button[aria-pressed=true] { border-color: #d9c1b2; color: #754b3f; background: #fff8f0; }
+.heart-cutaway-note { margin: -3px 0 12px; text-align: center; color: #826879; font-size: .6rem; }
+.heart-canvas { height: 500px; position: relative; touch-action: none; cursor: grab; }
 .heart-canvas:active { cursor: grabbing; }
 .heart-canvas.is-hovering { cursor: pointer; }
 .heart-canvas canvas { display: block; }
@@ -85,3 +89,5 @@
 @media (max-width: 1100px) { .heart-workspace { grid-template-columns: 200px minmax(0, 1fr); } .heart-detail { grid-column: 1 / -1; border-top: 1px solid #ecdfe4; display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; } .heart-detail-icon { display: none; } .heart-detail .eyebrow, .heart-detail h2 { grid-column: 1 / -1; } .heart-detail h2 { margin-bottom: 20px; } .heart-nursing { grid-column: 1 / -1; } .heart-heading { align-items: flex-start; flex-direction: column; gap: 15px; } .heart-diagram { border-right: 0; } }
 @media (max-width: 680px) { .heart-heading h1 { letter-spacing: -1.2px; } .heart-heading p { font-size: .85rem; } .heart-workspace { display: flex; flex-direction: column; } .heart-sidebar { order: 2; border-top: 1px solid #ecdfe4; } .heart-diagram { order: 1; border: 0; } .heart-detail { order: 3; display: block; padding: 24px 20px; } .heart-structure-list { display: grid; grid-template-columns: 1fr 1fr; max-height: 260px; gap: 3px; } .heart-structure-list button { font-size: .7rem; } .heart-sidebar h2 { margin-bottom: 12px; } .heart-canvas { height: 360px; } .heart-viewer { padding: 17px 12px; } .heart-flow { padding: 22px 18px; } .heart-flow-heading { flex-direction: column; align-items: flex-start; gap: 0; margin-bottom: 20px; } .heart-flow-steps { gap: 6px; } .heart-flow-steps button { padding: 9px 8px; font-size: .65rem; } .heart-color-note > span { width: 100%; margin: 3px 0 0; } }
 @media (prefers-reduced-motion: reduce) { .heart-loading svg { animation: none; } }
+@media (min-width: 1400px) { .heart-canvas { height: 560px; } }
+@media (max-width: 680px) { .heart-canvas { height: 420px; } }

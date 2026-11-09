@@ -1,14 +1,19 @@
 import { useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
-import { Box3, DoubleSide, MeshPhysicalMaterial, Plane, Vector3 } from 'three';
+import { Box3, Plane, PMREMGenerator, Vector3 } from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { heartStructures } from '../../data/heart';
 import { heartAssetPath, isHeartContext } from './heartAsset';
+import { createHeartMaterial } from './heartMaterials';
+import { fitHeartDistance } from './heartFraming';
 
-export default function HeartScene({ selected, onSelect, hovered, onHover, cutaway, depth, context, controlsRef, onReady, onViewChange, onContextLost }) {
+export default function HeartScene({ selected, onSelect, hovered, onHover, cutaway, depth, context, educational, controlsRef, onReady, onViewChange, onContextLost }) {
   const { scene } = useGLTF(`${import.meta.env.BASE_URL}${heartAssetPath}`, false);
-  const { camera, gl, size, invalidate } = useThree();
+  const { camera, gl, scene: renderScene, size, invalidate } = useThree();
   const orbit = useRef();
+  const autoFrame = useRef(true);
+  const lastRadius = useRef(null);
   const model = useMemo(() => {
     const object = scene.clone(true);
     const meshes = [];
@@ -19,9 +24,9 @@ export default function HeartScene({ selected, onSelect, hovered, onHover, cutaw
       if (!mesh.isMesh) return;
       const structure = heartStructures.find((item) => item.id === mesh.userData.structureId);
       if (!structure) throw new Error(`Unmapped heart structure: ${mesh.userData.sourceName}`);
-      const coronaryVein = structure.id === 'coronary-vessels' && /vein|sinus/i.test(mesh.userData.sourceName);
-      mesh.material = new MeshPhysicalMaterial({ color: coronaryVein ? '#697cac' : structure.color, roughness: 0.47, metalness: 0, clearcoat: 0.22, clearcoatRoughness: 0.55, side: DoubleSide });
-      mesh.userData.displayColor = mesh.material.color.clone();
+      mesh.material = createHeartMaterial(structure, mesh.userData.sourceName);
+      mesh.castShadow = structure.id !== 'lungs';
+      mesh.receiveShadow = structure.id !== 'lungs';
       mesh.userData.isHeart = isHeartContext(mesh.userData);
       allBounds.union(new Box3().setFromObject(mesh));
       if (mesh.userData.isHeart) heartBounds.union(new Box3().setFromObject(mesh));
@@ -36,13 +41,38 @@ export default function HeartScene({ selected, onSelect, hovered, onHover, cutaw
     const worldAll = allBounds.clone();
     worldAll.min.multiplyScalar(scale).add(offset);
     worldAll.max.multiplyScalar(scale).add(offset);
-    return { object, meshes, scale, offset, worldHeart, worldAll, plane: new Plane(new Vector3(0, 0, -1), 0) };
+    const heartPoints = [], allPoints = [];
+    for (const mesh of meshes) {
+      const position = mesh.geometry.attributes.position;
+      for (let i = 0; i < position.count; i++) {
+        const point = new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld).multiplyScalar(scale).add(offset);
+        allPoints.push(point);
+        if (mesh.userData.isHeart) heartPoints.push(point);
+      }
+    }
+    return { object, meshes, scale, offset, worldHeart, worldAll, heartPoints, allPoints, plane: new Plane(new Vector3(0, 0, -1), 0) };
   }, [scene]);
   const bounds = context ? model.worldAll : model.worldHeart;
   const center = useMemo(() => bounds.getCenter(new Vector3()), [bounds]);
-  const distance = Math.max(bounds.getSize(new Vector3()).y, bounds.getSize(new Vector3()).x / (size.width / size.height)) / (2 * Math.tan(camera.fov * Math.PI / 360)) * 1.23;
+  const points = context ? model.allPoints : model.heartPoints;
+  const distance = useMemo(() => fitHeartDistance(points, center, size.width / size.height, camera.fov), [points, center, size.width, size.height, camera.fov]);
 
   useEffect(() => {
+    // Broad PBR reflections from Three's local room, with no HDR fetch.
+    const generator = new PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const environment = generator.fromScene(room, 0.04);
+    const previous = renderScene.environment;
+    renderScene.environment = environment.texture;
+    room.dispose();
+    generator.dispose();
+    invalidate();
+    return () => { renderScene.environment = previous; environment.dispose(); };
+  }, [gl, renderScene, invalidate]);
+
+  useEffect(() => {
+    autoFrame.current = true;
+    lastRadius.current = distance;
     camera.position.copy(center).add(new Vector3(0, 0, distance));
     orbit.current.target.copy(center);
     orbit.current.update();
@@ -57,10 +87,10 @@ export default function HeartScene({ selected, onSelect, hovered, onHover, cutaw
       const lung = id === 'lungs';
       mesh.visible = context || mesh.userData.isHeart;
       const active = id === selected;
-      mesh.material.color.copy(mesh.userData.displayColor);
-      mesh.material.emissive.set(active ? '#0f746d' : id === hovered ? '#78463e' : '#000000');
-      mesh.material.emissiveIntensity = active ? 0.5 : 0.16;
-      if (active && !lung) mesh.material.color.set('#55b8a4');
+      mesh.material.color.copy(mesh.material.userData[educational ? 'educationalColor' : 'anatomicalColor']);
+      if (active || id === hovered) mesh.material.color.multiplyScalar(active ? 1.12 : 1.06);
+      mesh.material.emissive.set('#9a6347');
+      mesh.material.emissiveIntensity = active ? 0.025 : id === hovered ? 0.01 : 0;
       mesh.material.transparent = lung;
       mesh.material.opacity = lung ? active ? 0.3 : 0.13 : 1;
       mesh.material.depthWrite = !lung;
@@ -83,7 +113,7 @@ export default function HeartScene({ selected, onSelect, hovered, onHover, cutaw
       };
     }
     invalidate();
-  }, [model, context, cutaway, depth, selected, hovered, invalidate]);
+  }, [model, context, cutaway, depth, selected, hovered, educational, invalidate]);
 
   useEffect(() => () => model.meshes.forEach((mesh) => mesh.material.dispose()), [model]);
   useEffect(() => {
@@ -95,8 +125,12 @@ export default function HeartScene({ selected, onSelect, hovered, onHover, cutaw
 
   useImperativeHandle(controlsRef, () => ({
     reset(view = 'front') {
+      const direction = new Vector3(view === 'side' ? 1 : 0, 0, view === 'back' ? -1 : view === 'side' ? 0 : 1);
+      const fit = fitHeartDistance(points, center, camera.aspect, camera.fov, direction);
+      autoFrame.current = true;
+      lastRadius.current = fit;
       orbit.current.target.copy(center);
-      camera.position.copy(center).add(new Vector3(view === 'side' ? distance : 0, 0, view === 'back' ? -distance : view === 'side' ? 0 : distance));
+      camera.position.copy(center).addScaledVector(direction, fit);
       orbit.current.update(); invalidate();
     },
     rotate(horizontal, vertical = 0) {
@@ -108,12 +142,14 @@ export default function HeartScene({ selected, onSelect, hovered, onHover, cutaw
       orbit.current.update(); invalidate();
     },
     zoom(factor) {
+      autoFrame.current = false;
       const offset = camera.position.clone().sub(orbit.current.target);
       offset.setLength(Math.max(1.5, Math.min(85, offset.length() * factor)));
       camera.position.copy(orbit.current.target).add(offset);
       orbit.current.update(); invalidate();
     },
     focus() {
+      autoFrame.current = false;
       model.object.updateWorldMatrix(true, true);
       const box = new Box3();
       for (const mesh of model.meshes) if (mesh.visible && mesh.userData.structureId === selected) box.union(new Box3().setFromObject(mesh));
@@ -126,18 +162,33 @@ export default function HeartScene({ selected, onSelect, hovered, onHover, cutaw
       camera.position.copy(target).addScaledVector(direction, Math.max(1.5, fit));
       orbit.current.update(); invalidate();
     },
-  }), [camera, center, distance, invalidate, model, selected]);
+  }), [camera, center, points, invalidate, model, selected]);
 
   return <>
-    <ambientLight intensity={0.7} />
-    <hemisphereLight args={['#fff4eb', '#66596a', 1.2]} />
-    <directionalLight position={[4, 6, 9]} intensity={2.6} color="#fff1e6" />
-    <directionalLight position={[-5, 1, 3]} intensity={0.9} color="#d4e4ff" />
-    <directionalLight position={[1, 3, -6]} intensity={1.6} color="#ffc4bd" />
+    <ambientLight intensity={0.18} />
+    <hemisphereLight args={['#f7ede4', '#55454a', 0.3]} />
+    <directionalLight position={[-5, 7, 9]} intensity={2.1} color="#fff0e3" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-13} shadow-camera-right={13} shadow-camera-top={13} shadow-camera-bottom={-13} shadow-camera-near={0.5} shadow-camera-far={40} shadow-normalBias={0.025} shadow-bias={-0.0001} shadow-radius={2} />
+    <directionalLight position={[6, 0, 5]} intensity={0.45} color="#e5eaff" />
+    <directionalLight position={[2, 4, -7]} intensity={1} color="#fff0e4" />
     <group scale={model.scale} position={model.offset}>
       <primitive object={model.object} dispose={null} onPointerOver={(event) => { event.stopPropagation(); onHover(event.object.userData.structureId); }} onPointerOut={() => onHover(null)} onClick={(event) => { event.stopPropagation(); if (event.delta <= 5) onSelect(event.object.userData.structureId); }} />
     </group>
     <OrbitControls ref={orbit} makeDefault enableDamping={false} minDistance={1.5} maxDistance={85} minPolarAngle={0.12} maxPolarAngle={Math.PI - 0.12} rotateSpeed={0.7} onStart={() => onHover(null)} onChange={() => {
+      // Keep the fitted model inside the frame while orbiting. An intentional
+      // zoom or pan opts out until Reset, preserving close-up study controls.
+      if (autoFrame.current) {
+        const offset = camera.position.clone().sub(orbit.current.target);
+        if ((lastRadius.current !== null && Math.abs(offset.length() - lastRadius.current) > 0.001) || orbit.current.target.distanceTo(center) > 0.001) {
+          autoFrame.current = false;
+        } else {
+          const direction = offset.normalize();
+          const fit = fitHeartDistance(points, center, camera.aspect, camera.fov, direction);
+          camera.position.copy(center).addScaledVector(direction, fit);
+          camera.updateMatrixWorld();
+          lastRadius.current = fit;
+          invalidate();
+        }
+      }
       const angle = Math.atan2(camera.position.x - orbit.current.target.x, camera.position.z - orbit.current.target.z);
       onViewChange(Math.abs(angle) < 0.12 ? 'Anterior view' : Math.abs(angle) > Math.PI - 0.12 ? 'Posterior view' : 'Rotated view');
     }} />

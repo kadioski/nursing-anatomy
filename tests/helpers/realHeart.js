@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { Box3, DoubleSide, Group, PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { isHeartContext } from '../../src/features/cardiovascular/heartAsset.js';
+import { fitHeartDistance } from '../../src/features/cardiovascular/heartFraming.js';
 
 export async function loadHeart() {
   const bytes = await readFile(new URL('../../public/models/heart/heart.glb', import.meta.url));
@@ -28,9 +29,13 @@ export async function findHeartTarget(id, width, height) {
   group.position.copy(bounds.getCenter(new Vector3()).multiplyScalar(-scale));
   group.add(scene);
   group.updateMatrixWorld(true);
-  const extent = bounds.getSize(new Vector3()).multiplyScalar(scale);
+  const points = [];
+  for (const mesh of meshes) {
+    const position = mesh.geometry.attributes.position;
+    for (let index = 0; index < position.count; index++) points.push(new Vector3().fromBufferAttribute(position, index).applyMatrix4(mesh.matrixWorld));
+  }
   const camera = new PerspectiveCamera(36, width / height, 0.1, 150);
-  camera.position.z = Math.max(extent.y, extent.x / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360)) * 1.23;
+  camera.position.z = fitHeartDistance(points, new Vector3(), camera.aspect, camera.fov);
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld(true);
   const ray = new Raycaster();

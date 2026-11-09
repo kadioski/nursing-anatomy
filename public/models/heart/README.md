@@ -63,4 +63,8 @@ histological section or validated reconstruction of wall thickness. The lungs
 are real lobar surfaces; alveoli and microscopic gas exchange are explained by
 the circulation guide. Blood is always red in life; blue denotes lower oxygen
 content by educational convention. Chamber colours distinguish tissue, not oxygen
-content. Green highlights indicate selection.
+content. The viewer defaults to approximate anatomical tissue colours with
+procedural colour, roughness and fine bump variation; these are artistic shading,
+not scanned tissue textures or additional anatomy. Educational colours remain
+optional. A restrained warm highlight indicates selection. Lighting and material
+changes are runtime-only; the downloadable geometry is unchanged.

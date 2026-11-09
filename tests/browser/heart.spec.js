@@ -13,9 +13,15 @@ async function openHeart(page, suffix = '') {
 test('heart renders real selectable geometry and camera, cutaway and lung controls work', async ({ page }, testInfo) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   const canvas = await openHeart(page);
   const front = await canvas.screenshot({ path: testInfo.outputPath('heart-front.png') });
   expect(front.length).toBeGreaterThan(15_000);
+  await expect(page.getByRole('button', { name: 'Anatomical colours', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Educational colours', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Educational colours', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect((await canvas.screenshot({ path: testInfo.outputPath('heart-educational.png') })).equals(front)).toBe(false);
+  await page.getByRole('button', { name: 'Anatomical colours', exact: true }).click();
   const box = await canvas.boundingBox();
   for (const id of ['right-ventricle', 'aorta']) {
     const target = await findHeartTarget(id, box.width, box.height);
