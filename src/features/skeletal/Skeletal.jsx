@@ -11,7 +11,7 @@ export default function Skeletal() {
   const [query, setQuery] = useState('');
   const [region, setRegion] = useState('All bones');
   const filtered = bones.filter((bone) => (region === 'All bones' || bone.region === region) && `${bone.name} ${bone.common}`.toLowerCase().includes(query.toLowerCase().trim()));
-  const selectBone = useCallback((id) => setParams({ bone: id }, { replace: true, preventScrollReset: true }), [setParams]);
+  const selectBone = useCallback((id, mesh) => setParams({ bone: id, ...(mesh && { mesh }) }, { replace: true, preventScrollReset: true }), [setParams]);
   const currentIndex = bones.findIndex((bone) => bone.id === selected.id);
 
   return <div className="container page-section skeletal-page">
@@ -27,7 +27,7 @@ export default function Skeletal() {
         <span className="list-count">{filtered.length} of {bones.length} structures</span>
       </aside>
       <section className="diagram-panel" aria-label="Interactive skeleton">
-        <Suspense fallback={<p role="status">Loading 3D explorer…</p>}><SkeletonViewer selected={selected.id} onSelect={selectBone} /></Suspense>
+        <Suspense fallback={<p role="status">Loading 3D explorer…</p>}><SkeletonViewer selected={selected.id} selectedMesh={params.get('mesh')} onSelect={selectBone} /></Suspense>
       </section>
       <aside className="bone-detail" aria-label="Selected bone details">
         <div key={selected.id} className="bone-detail-content">
@@ -40,7 +40,7 @@ export default function Skeletal() {
         <span role="status" className="sr-only">Selected {selected.name}. Details updated.</span>
       </aside>
     </div>
-    <p className="diagram-disclaimer"><Info size={15} /> Simplified 3D teaching model; paired bones share one learning entry. Small structures can also be selected from the list.</p>
+    <p className="diagram-disclaimer"><Info size={15} /> Adult male reference skeleton from BodyParts3D / Écorché. Individual bones link to shared nursing learning entries. Teeth and cartilage provide anatomical context.</p>
     <div className="lesson-bottom"><span>Feeling more connected to the skeleton?</span><Link to="/quizzes" className="button button-primary">Put it into practice <ArrowRight size={17} /></Link></div>
   </div>;
 }

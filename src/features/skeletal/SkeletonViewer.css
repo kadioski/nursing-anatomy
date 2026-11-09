@@ -17,6 +17,10 @@
 .skeleton-toolbar button:disabled { opacity: .45; cursor: wait; }
 .skeleton-help { color: #6b8277; font-size: .64rem; text-align: center; line-height: 1.8; margin: 12px 0 0; }
 .skeleton-help span { color: #85958c; font-size: .59rem; }
+.skeleton-credits { width: 100%; margin-top: 12px; color: #697d75; font-size: .63rem; line-height: 1.8; }
+.skeleton-credits summary { cursor: pointer; text-align: center; }
+.skeleton-credits p { font-size: inherit; margin: 8px 0 0; }
+.skeleton-credits a { color: var(--teal-dark); text-decoration: underline; }
 @media (max-width: 600px) {
   .skeleton-canvas { height: 510px; }
   .skeleton-toolbar button { min-width: 37px; min-height: 40px; }

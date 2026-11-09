@@ -1,5 +1,6 @@
 import { test, expect, chromium } from '@playwright/test';
 import { bones } from '../../src/data/bones.js';
+import { findBoneTarget } from '../helpers/realSkeleton.js';
 
 async function openSkeleton(page, bone = 'cranium') {
   await page.goto(`/skeletal?bone=${bone}`);
@@ -19,7 +20,8 @@ test('renders actual 3D geometry, picks bones, and supports camera controls', as
 
   // Raycast the actual sternum mesh, rather than selecting through HTML.
   const box = await canvas.boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.31);
+  const target = await findBoneTarget('Body of sternum', box.width, box.height);
+  await page.mouse.click(box.x + target.x, box.y + target.y);
   await expect(page.getByRole('heading', { name: 'Sternum', exact: true })).toBeVisible();
   await expect(page).toHaveURL(/bone=sternum/);
   await expect(page.getByText(bones.find((bone) => bone.id === 'sternum').nursing, { exact: true })).toBeVisible();
@@ -87,7 +89,8 @@ test('mobile touch selection and layout work', async ({ browser }, testInfo) => 
   const canvas = await openSkeleton(page);
   await canvas.scrollIntoViewIfNeeded();
   const box = await canvas.boundingBox();
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.31);
+  const target = await findBoneTarget('Body of sternum', box.width, box.height);
+  await page.touchscreen.tap(box.x + target.x, box.y + target.y);
   await expect(page.getByRole('heading', { name: 'Sternum', exact: true })).toBeVisible();
   // Exercise the touch OrbitControls path, including two-finger pinch zoom.
   await canvas.scrollIntoViewIfNeeded();
@@ -134,4 +137,50 @@ test('a browser without WebGL can still select bones and read details', async ()
   } finally {
     await browser.close();
   }
+});
+
+test('real skull, trunk, limb, hand and foot meshes pick correctly and retain individual identities', async ({ page }, testInfo) => {
+  const assetResponse = page.waitForResponse((response) => response.url().endsWith('/models/ecorche/ecorche.meshopt.glb'));
+  const canvas = await openSkeleton(page);
+  expect((await assetResponse).status()).toBe(200);
+  const box = await canvas.boundingBox();
+  for (const [label, lesson] of [
+    ['Frontal bone', 'Cranium'],
+    ['Left maxilla', 'Facial bones'],
+    ['Left fifth rib', 'Ribs'],
+    ['Ninth thoracic vertebra', 'Vertebral column'],
+    ['Left hip bone', 'Pelvis'],
+    ['Right femur', 'Femur'],
+    ['Left scaphoid', 'Carpals'],
+    ['Proximal phalanx of right index finger', 'Hand phalanges'],
+    ['Proximal phalanx of left big toe', 'Foot phalanges'],
+  ]) {
+    const target = await findBoneTarget(label, box.width, box.height);
+    await page.mouse.click(box.x + target.x, box.y + target.y);
+    await expect(page.getByRole('heading', { name: lesson, exact: true })).toBeVisible();
+    await expect(page.locator('.skeleton-bone-label')).toHaveText(label);
+    await expect(page).toHaveURL(/mesh=FMA\d+/);
+  }
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Focus bone', exact: true })).toBeEnabled();
+  await expect(page.locator('.skeleton-bone-label')).toHaveText('Proximal phalanx of left big toe');
+  const beforeFocus = await canvas.screenshot();
+  await page.getByRole('button', { name: 'Focus bone', exact: true }).click();
+  expect((await canvas.screenshot({ path: testInfo.outputPath('anatomical-toe-closeup.png') })).equals(beforeFocus)).toBe(false);
+  await page.getByRole('button', { name: 'Reset skeleton view' }).click();
+  // List selection clears the individual mesh and highlights its whole group.
+  await page.getByRole('complementary', { name: 'Bone selection' }).getByRole('button', { name: /^Cranium/ }).click();
+  await expect(page).not.toHaveURL(/mesh=/);
+  await page.getByRole('button', { name: 'Focus bone', exact: true }).click();
+  await canvas.screenshot({ path: testInfo.outputPath('anatomical-skull-closeup.png') });
+  await page.getByText('3D model sources & license', { exact: true }).click();
+  await expect(page.getByRole('link', { name: 'CC BY-SA 4.0', exact: true })).toBeVisible();
+  await expect(page.getByText(/198 named bone meshes/)).toBeVisible();
+});
+
+test('failed anatomical asset download keeps the nursing lessons available', async ({ page }) => {
+  await page.route('**/models/ecorche/ecorche.meshopt.glb', (route) => route.abort());
+  await page.goto('/skeletal?bone=femur');
+  await expect(page.getByText('3D view unavailable', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Femur', exact: true })).toBeVisible();
 });
