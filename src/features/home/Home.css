@@ -1,0 +1,58 @@
+/* Home-only palette, kept alongside the feature for easy collaboration. */
+.home-page {
+  --home-pink: #b33369;
+  --home-pink-dark: #942450;
+  --home-pink-soft: #fbe0eb;
+  --home-pink-border: #efd0de;
+  background: #fff8fb;
+}
+
+.home-page :focus-visible { outline-color: var(--home-pink); }
+.home-page ::selection { color: #732344; background: #f6ccdf; }
+.home-page .hero {
+  background:
+    radial-gradient(ellipse at 91% 42%, #f8cfe1 0, #fce6ef 34%, transparent 67%),
+    linear-gradient(105deg, #fff7fb, #fdebf3);
+}
+.home-page .hero-badge { border-color: var(--home-pink-border); }
+.home-page .tiny-dot { background: var(--home-pink); }
+.home-page .hero h1 > span:first-of-type,
+.home-page .eyebrow,
+.home-page .text-link { color: var(--home-pink-dark); }
+.home-page .heading-spark,
+.home-page .visual-spark { color: #c76791; }
+.home-page .button-primary {
+  background: var(--home-pink);
+  box-shadow: 0 4px 8px #b3336914;
+}
+.home-page .button-primary:hover {
+  background: var(--home-pink-dark);
+  box-shadow: 0 5px 16px #b3336926;
+}
+.home-page .student-avatars > span { background: #f8d6e4; border-color: #fff7fb; }
+.home-page .student-avatars > span + span { background: #f1bfd4; color: #8f3159; }
+.home-page .hero-visual::before { background: linear-gradient(145deg, #efadc880, #f5c1d8b3); }
+.home-page .hero-orbit { border-color: #e5b1c9; }
+.home-page .orbit-two { border-color: #edc7d9; }
+.home-page .visual-note-icon,
+.home-page .bone-count-icon { color: var(--home-pink); background: var(--home-pink-soft); }
+.home-page .bone-callout { border-color: var(--home-pink-border); }
+.home-page .bone-callout:hover { border-color: #cf83a4; }
+.home-page .bone-callout::after { border-color: #c786a4; }
+.home-page .callout-dot { background: var(--home-pink); border-color: #f3c9dc; }
+.home-page .benefits-strip { background: #fff0f6; border-color: #f1dce6; }
+.home-page .benefits-inner svg { color: var(--home-pink); }
+.home-page .system-card {
+  --theme: var(--home-pink);
+  --theme-soft: var(--home-pink-soft);
+  --theme-pale: #fff0f6;
+  border-color: #f1dce6;
+}
+.home-page .system-card:hover { border-color: #d995b3; }
+.home-page .card-meta { border-color: #f1dce6; }
+.home-page .learning-card { background: #fce3ee; }
+.home-page .study-window { border-color: var(--home-pink-border); box-shadow: 0 10px 22px #b333690c; }
+.home-page .study-window-bar { border-color: #f7e8ef; }
+.home-page .study-window-bar span { background: #eec8da; }
+.home-page .art-badge { color: var(--home-pink); background: #f5bfd7; border-color: #fce3ee; }
+.home-page .community-icon { color: var(--home-pink); background: var(--home-pink-soft); }

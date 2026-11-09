@@ -3,10 +3,11 @@ import { ArrowRight, ArrowUpRight, BookOpen, Check, CircleCheck, GraduationCap, 
 import Skeleton from '../../components/Skeleton';
 import SystemCard from '../../components/SystemCard';
 import { systems } from '../../data/systems';
+import './Home.css';
 
 export default function Home() {
   return (
-    <>
+    <div className="home-page">
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
@@ -36,6 +37,6 @@ export default function Home() {
       </section>
       <section className="container learning-section"><div className="learning-card"><div className="learning-art" aria-hidden="true"><div className="study-window"><div className="study-window-bar"><span /><span /><span /></div><span className="study-label">A LITTLE PRACTICE GOES A LONG WAY</span><h3>Which bone is the<br />longest in the body?</h3><div className="study-answer"><span>A</span> Humerus</div><div className="study-answer correct"><span>B</span> Femur <Check size={17} /></div><div className="study-answer"><span>C</span> Tibia</div><span className="study-feedback"><CircleCheck size={14} /> A little more confident already.</span></div><span className="art-badge"><GraduationCap size={23} /></span></div><div className="learning-copy"><span className="eyebrow">KNOW IT. CONNECT IT. REMEMBER IT.</span><h2>Turn “I think so”<br />into “I’ve got this.”</h2><p>Put your knowledge into practice with bite-sized quizzes, instant feedback, and explanations that make things click.</p><Link to="/quizzes" className="button button-primary">Test your knowledge <ArrowRight size={18} /></Link><span className="no-pressure"><Check size={15} /> No pressure. Just progress.</span></div></div></section>
       <section className="container community-section"><span className="community-icon"><BookOpen size={24} /></span><div><span className="eyebrow">LEARNING IS BETTER TOGETHER</span><h2>We’re learning this, too.</h2><p>Two practical nursing students. One shared idea: anatomy should feel<br className="desktop-break" /> a little less overwhelming, and a lot more connected.</p></div><Link className="text-link" to="/about">Meet the idea behind it <ArrowUpRight size={18} /></Link></section>
-    </>
+    </div>
   );
 }
