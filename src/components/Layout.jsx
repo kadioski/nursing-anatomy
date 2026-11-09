@@ -22,7 +22,7 @@ export default function Layout({ children }) {
           <Brand />
           <button className="menu-toggle icon-button" onClick={() => setOpen(!open)} aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="main-navigation">{open ? <X /> : <Menu />}</button>
           <nav id="main-navigation" className={`main-nav ${open ? 'is-open' : ''}`} aria-label="Main navigation">
-            {navigation.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive || (to === '/explorer' && pathname === '/skeletal') ? 'nav-link active' : 'nav-link'} onClick={() => setOpen(false)}>{label}</NavLink>)}
+            {navigation.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive || (to === '/explorer' && ['/skeletal', '/cardiovascular'].includes(pathname)) ? 'nav-link active' : 'nav-link'} onClick={() => setOpen(false)}>{label}</NavLink>)}
             <Link className="button button-primary header-cta" to="/explorer" onClick={() => setOpen(false)}>Let’s learn <ArrowUpRight size={17} /></Link>
           </nav>
         </div>

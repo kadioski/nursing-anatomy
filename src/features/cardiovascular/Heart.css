@@ -1,0 +1,87 @@
+.heart-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 25px 0 32px; }
+.heart-heading h1 { font-size: clamp(2rem, 3.4vw, 2.85rem); margin-bottom: 12px; }
+.heart-heading h1 > span, .heart-heading .eyebrow { color: #a64f6c; }
+.heart-heading p { margin: 0; }
+.heart-badge { display: inline-flex; align-items: center; gap: 9px; border: 1px solid #eed8e0; background: #fff5f8; color: #9a4963; border-radius: 24px; padding: 10px 15px; white-space: nowrap; font-size: .73rem; }
+.heart-workspace { display: grid; grid-template-columns: 220px minmax(0, 1fr) 270px; border: 1px solid #ecdfe4; border-radius: 17px; overflow: hidden; box-shadow: 0 12px 40px #83475d08; }
+.heart-sidebar { padding: 24px 16px 18px; background: #fff; min-width: 0; }
+.heart-sidebar h2 { font-size: 1.02rem; letter-spacing: -.3px; margin-bottom: 18px; }
+.heart-sidebar .search-field { width: 100%; padding: 10px; gap: 7px; }
+.heart-sidebar input { font-size: .7rem; min-width: 0; width: 100%; }
+.heart-filter-label { display: block; font-size: .66rem; color: var(--muted); margin: 16px 0 7px; }
+.heart-sidebar select { width: 100%; padding: 10px 8px; font-size: .74rem; background: white; border: 1px solid var(--border); border-radius: 7px; }
+.heart-structure-list { max-height: 475px; overflow-y: auto; margin: 14px -7px 0; padding: 0 4px; scrollbar-width: thin; }
+.heart-structure-list button { display: flex; width: 100%; align-items: center; text-align: left; gap: 9px; border: 1px solid transparent; border-radius: 8px; background: transparent; padding: 11px 7px; font-size: .75rem; margin-bottom: 3px; }
+.heart-structure-list button:hover { background: #faf4f6; }
+.heart-structure-list button.active { border-color: #e6c8d3; background: #fff0f5; color: #933c5b; font-weight: 650; }
+.heart-structure-list button > i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.heart-structure-list button > span { flex: 1; }
+.heart-structure-list small { display: block; color: #7d7883; font-size: .61rem; font-weight: 400; margin-top: 4px; }
+.heart-list-count { display: block; font-size: .64rem; color: var(--muted); margin-top: 14px; }
+.heart-diagram { min-width: 0; background: radial-gradient(ellipse at 50% 45%, #fffaf7 5%, #f9edf0 78%); border-inline: 1px solid #ecdfe4; }
+.heart-viewer { padding: 19px 16px 16px; }
+.heart-view-top { display: flex; justify-content: space-between; gap: 10px; color: #8b6a78; font-size: .55rem; letter-spacing: 1px; }
+.heart-view-top > span:last-child { letter-spacing: 0; display: inline-flex; align-items: center; gap: 5px; }
+.heart-view-top i { width: 6px; height: 6px; background: #3aa48f; border-radius: 50%; }
+.heart-layer-controls { display: flex; gap: 7px; justify-content: center; margin-top: 19px; flex-wrap: wrap; }
+.heart-layer-controls button { font-size: .67rem; padding: 8px 12px; border-radius: 20px; border: 1px solid #e4d5da; background: #ffffffb8; }
+.heart-layer-controls button[aria-pressed=true] { background: #8d4863; color: #fff; border-color: #8d4863; }
+.heart-canvas { height: 420px; position: relative; touch-action: none; cursor: grab; }
+.heart-canvas:active { cursor: grabbing; }
+.heart-canvas.is-hovering { cursor: pointer; }
+.heart-canvas canvas { display: block; }
+.heart-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: .8rem; color: #86526a; background: #faf0f3e8; pointer-events: none; }
+.heart-loading svg { animation: heart-loading-spin 1.2s linear infinite; }
+@keyframes heart-loading-spin { to { transform: rotate(360deg); } }
+.heart-orientation { position: absolute; inset: 50% 6px auto; display: flex; justify-content: space-between; color: #b193a0; font-size: .7rem; pointer-events: none; }
+.heart-selection-label { display: block; text-align: center; color: #765365; font-weight: 600; font-size: .8rem; min-height: 27px; }
+.heart-cut-depth { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: .65rem; color: #7c586a; margin: 6px 0 14px; }
+.heart-cut-depth input { width: 130px; accent-color: #9a4c6a; }
+.heart-camera-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; }
+.heart-camera-controls button { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; min-width: 34px; border: 1px solid #e8dce0; border-radius: 7px; padding: 7px 9px; font-size: .64rem; background: #ffffffd9; }
+.heart-camera-controls button:hover:not(:disabled) { background: #fff; border-color: #b7889b; }
+.heart-camera-controls button:disabled { opacity: .45; }
+.heart-help { font-size: .66rem; text-align: center; margin: 16px 0 12px; color: #886b7a; line-height: 1.9; }
+.heart-help > span { display: inline-block; font-size: .59rem; max-width: 350px; color: #917f89; }
+.heart-credits { border-top: 1px solid #e8dbe1; padding-top: 12px; font-size: .64rem; color: #826879; }
+.heart-credits summary { cursor: pointer; }
+.heart-credits p { font-size: .65rem; margin: 10px 0 0; }
+.heart-credits a, .heart-page .source-note a { color: #97506b; text-decoration: underline; text-underline-offset: 3px; }
+.heart-unavailable { padding: 80px 22px; text-align: center; }
+.heart-unavailable p { font-size: .8rem; }
+.heart-detail { padding: 26px 22px; min-width: 0; }
+.heart-detail-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #fff0f5; color: #ae5d78; margin-bottom: 18px; }
+.heart-detail .eyebrow { color: #a65b75; font-size: .6rem; margin-bottom: 7px; }
+.heart-detail h2 { font-size: 1.55rem; letter-spacing: -.7px; margin-bottom: 28px; }
+.heart-detail-section { margin-bottom: 22px; }
+.heart-detail h3 { display: flex; align-items: center; gap: 7px; font-size: .76rem; margin-bottom: 9px; letter-spacing: -.1px; }
+.heart-detail h3 > svg { color: #a36b81; }
+.heart-detail p { font-size: .75rem; line-height: 1.85; margin-bottom: 0; }
+.heart-nursing { background: #f6f9f7; border: 1px solid #e2ede5; border-radius: 10px; padding: 15px 13px; }
+.heart-nursing h3, .heart-nursing h3 > svg { color: #44796c; }
+.heart-nursing p { color: #61796f; font-size: .71rem; }
+.heart-flow { margin-top: 34px; border: 1px solid #ecdfe4; border-radius: 16px; padding: 28px; background: #fffbfc; }
+.heart-flow-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.heart-flow-heading .eyebrow { color: #a64f6c; margin-bottom: 8px; }
+.heart-flow h2 { font-size: 1.6rem; margin-bottom: 9px; }
+.heart-flow-heading p { font-size: .8rem; margin-bottom: 20px; }
+.heart-flow-steps { list-style: none; padding: 0; margin: 4px 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.heart-flow-steps button { display: flex; gap: 7px; align-items: center; background: #fff; color: #526f96; border: 1px solid #dce3ee; border-radius: 7px; padding: 9px 11px; font-size: .69rem; }
+.heart-flow-steps button span { opacity: .7; font-size: .6rem; }
+.heart-flow-steps button.higher { color: #a44860; border-color: #edd5de; }
+.heart-flow-steps button.exchange { color: #407c6b; border-color: #d8e7df; }
+.heart-flow-steps button:hover, .heart-flow-steps button.active { background: #edf3fa; border-color: #718cb1; }
+.heart-flow-steps button.higher.active { background: #fdeaf0; border-color: #b85c7a; }
+.heart-flow-steps button.exchange.active { background: #e7f4ee; border-color: #5a9e88; }
+.heart-flow-description { background: #fff; border-radius: 9px; border: 1px solid #eee5e9; padding: 14px 17px; }
+.heart-flow-description p { margin: 0; font-size: .8rem; }
+.heart-flow-description strong { color: #5b4453; }
+.heart-color-note { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: .65rem; margin: 16px 0 0; }
+.heart-color-note i { width: 7px; height: 7px; border-radius: 50%; }
+.heart-color-note i.oxygen-lower { background: #718cb8; }
+.heart-color-note i.oxygen-higher { background: #c65e68; margin-left: 8px; }
+.heart-color-note > span { margin-left: 10px; }
+@media (min-width: 1400px) { .heart-page.container { width: min(1320px, calc(100% - 96px)); } .heart-workspace { grid-template-columns: 230px minmax(0, 1fr) 290px; } .heart-canvas { height: 470px; } }
+@media (max-width: 1100px) { .heart-workspace { grid-template-columns: 200px minmax(0, 1fr); } .heart-detail { grid-column: 1 / -1; border-top: 1px solid #ecdfe4; display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; } .heart-detail-icon { display: none; } .heart-detail .eyebrow, .heart-detail h2 { grid-column: 1 / -1; } .heart-detail h2 { margin-bottom: 20px; } .heart-nursing { grid-column: 1 / -1; } .heart-heading { align-items: flex-start; flex-direction: column; gap: 15px; } .heart-diagram { border-right: 0; } }
+@media (max-width: 680px) { .heart-heading h1 { letter-spacing: -1.2px; } .heart-heading p { font-size: .85rem; } .heart-workspace { display: flex; flex-direction: column; } .heart-sidebar { order: 2; border-top: 1px solid #ecdfe4; } .heart-diagram { order: 1; border: 0; } .heart-detail { order: 3; display: block; padding: 24px 20px; } .heart-structure-list { display: grid; grid-template-columns: 1fr 1fr; max-height: 260px; gap: 3px; } .heart-structure-list button { font-size: .7rem; } .heart-sidebar h2 { margin-bottom: 12px; } .heart-canvas { height: 360px; } .heart-viewer { padding: 17px 12px; } .heart-flow { padding: 22px 18px; } .heart-flow-heading { flex-direction: column; align-items: flex-start; gap: 0; margin-bottom: 20px; } .heart-flow-steps { gap: 6px; } .heart-flow-steps button { padding: 9px 8px; font-size: .65rem; } .heart-color-note > span { width: 100%; margin: 3px 0 0; } }
+@media (prefers-reduced-motion: reduce) { .heart-loading svg { animation: none; } }
